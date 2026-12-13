@@ -4,7 +4,8 @@
 
 ## 当前阶段
 
-- v0.1 离线 CLI，Python 3.11+。当前 Windows 工作区不是 Git 仓库，尚未选定发布许可证。无 GUI、网络模型或付费调用。已有本地 .venv 使用 Python 3.14 与 PyAV 19.1.0。换机器按 README 重建。
+- v0.1 离线 CLI 加第一版本地 Web 工作台。当前 Windows 项目已初始化 Git main，CLI 基线 6986bf1。未配置远端或发布许可证。已有本地 .venv 使用 Python 3.14 与 PyAV 19.1.0。换机器按 README 重建。
+- filmharness/web.py 用 FastAPI 在 127.0.0.1:8765 提供 demo、review 和 scan，静态文件来自 web/dist。web/src 是 React + TypeScript 界面，修改后重新构建，后端变更须重启。浏览器切换版本、生成第 72 帧提案、添加和撤销标注已实测。导入单视频或工程、时间线、导出和日志基于当前会话。未实现自动保存和多源成片播放。web/public/handoff.png 是生成的分镜示意，非原片。
 - filmharness/media.py 扫描本地视频、提取亮度变化候选和可选 SRT 暗号候选。未实现 ASR、VLM、跟踪或视觉语义判断。没有真实交接视频，不能宣称模型准确率。
 - filmharness/review.py 负责工程校验、原片到成片区间映射、独立检查必留事件与缺陷、给定对齐量的单切点换尾。__main__.py 是 CLI 和报告输出。runs/ 是可重建的本地输出，勿把样例结果当训练数据。
 - examples/handoff.json 为模拟工程。C0 拒绝、C1 待复核、C2 拒绝。备选 take2 偏移 24 帧时可从 C0 搜出第 72 帧。成片不含被删素材的证据。切点偏一帧是关键回归用例。
@@ -13,11 +14,18 @@
 ## 验证与约束
 
 ~~~powershell
+npm.cmd --prefix web run build
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m filmharness.web
+~~~
+
+另开终端可跑 CLI
+
+~~~powershell
 python -m filmharness repair examples/handoff.json --base C0 --asset take2 --offset 24 -o runs/next01
 ~~~
 
-输出目录需未存在。当前 11 项测试，未安装 PyAV 会跳过编码解码测试。发布前用含媒体依赖的解释器复核。保留原始素材与用户改动，禁止用 expected 推导实际结果。左闭右开，音画独立。candidate 不能当作 confirmed。缺失证据与确认缺失分开，review 不等于批准。
+输出目录需未存在。当前 15 项测试通过，含 4 项 Web 接口测试。缺少媒体或 Web 测试依赖时部分跳过。Starlette 的测试客户端提示未来迁移 httpx2。保留原始素材与用户改动，禁止用 expected 推导实际结果。左闭右开，音画独立。candidate 不能当作 confirmed。缺失证据与确认缺失分开，review 不等于批准。
 
 ## 下一步
 

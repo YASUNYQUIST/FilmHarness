@@ -2,7 +2,11 @@
 
 ## 当前可运行路径
 
-第一个独立子系统负责素材检查、证据映射和试剪提案。CLI 编排各步骤，工程 JSON 是模块间的数据约定。所有处理在本地执行。运行方法见 [README](README.md)。
+第一个独立子系统负责素材检查、证据映射和试剪提案。CLI 和本地 Web 共用核心逻辑，工程 JSON 是模块间的数据约定。运行方法见 [README](README.md)。
+
+### 本地 Web 边界
+
+[React 工作台](web/src/main.tsx) 维护本次会话的工程列表、帧位置和编辑状态。[FastAPI 适配器](filmharness/web.py) 提供 GET /api/demo、POST /api/scan 和 POST /api/review。scan 临时解码上传文件并返回单原片快照，review 检查完整工程并可生成新剪法，再返回快照、全版本结果与报告。服务只监听本机，不保存项目、不调用云模型。多源合成与审批持久化仍属目标设计。
 
 ~~~text
 本地视频 → PyAV 逐帧解码 → 时间基、资产哈希、画面变化候选
