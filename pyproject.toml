@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "filmharness"
+version = "0.1.0"
+description = "Offline evidence-based rough cut review"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+media = ["av>=16,<20"]
+
+[project.scripts]
+filmharness = "filmharness.__main__:main"
+
+[tool.setuptools]
+packages = ["filmharness"]

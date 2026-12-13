@@ -1,0 +1,40 @@
+{
+  "description": "原创纸面样例，帧号和观察均为模拟。A 示意，A 与 B 手掌接触交接芯片，B 带走。原声须在接触前交代暗号。",
+  "fps": 24,
+  "duration": 144,
+  "plan": "P1",
+  "shot": "S7.v1",
+  "beat": "handoff",
+  "complete": true,
+  "required": {"signal":"video","contact":"video","leave":"video","code":"audio"},
+  "assets": {"take1": 192, "take2": 192, "voice": 144},
+  "tracks": {"take1":["video"],"take2":["video"],"voice":["audio"]},
+  "defects": [
+    {"asset":"take1","track":"video","range":[72,192],"issue":"芯片复制","observer":"simulation","status":"confirmed"},
+    {"asset":"take2","track":"video","range":[0,48],"issue":"持有人错误","observer":"simulation","status":"confirmed"}
+  ],
+  "evidence": [
+    {"asset":"take1","track":"video","range":[24,48],"event":"signal","observer":"simulation","status":"confirmed"},
+    {"asset":"take2","track":"video","range":[60,84],"event":"contact","observer":"simulation","status":"confirmed"},
+    {"asset":"take2","track":"video","range":[96,120],"event":"leave","observer":"simulation","status":"confirmed"},
+    {"asset":"voice","track":"audio","range":[36,60],"event":"code","observer":"simulation","status":"confirmed"}
+  ],
+  "before": [["signal","contact"],["code","contact"],["contact","leave"]],
+  "cuts": [
+    {"id":"C0","parent":null,"clips":[
+      {"id":"v0","asset":"take1","track":"video","range":[0,144],"start":0},
+      {"id":"a0","asset":"voice","track":"audio","range":[0,144],"start":0}
+    ],"expected":"reject"},
+    {"id":"C1","parent":"C0","clips":[
+      {"id":"v1","asset":"take1","track":"video","range":[0,72],"start":0},
+      {"id":"v2","asset":"take2","track":"video","range":[48,120],"start":72},
+      {"id":"a0","asset":"voice","track":"audio","range":[0,144],"start":0}
+    ],"expected":"review"},
+    {"id":"C2","parent":"C1","clips":[
+      {"id":"v1","asset":"take1","track":"video","range":[0,72],"start":0},
+      {"id":"v2","asset":"take2","track":"video","range":[48,120],"start":72},
+      {"id":"a1","asset":"voice","track":"audio","range":[0,36],"start":0},
+      {"id":"a2","asset":"voice","track":"audio","range":[60,144],"start":60}
+    ],"expected":"reject"}
+  ]
+}
