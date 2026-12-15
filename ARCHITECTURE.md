@@ -6,7 +6,9 @@
 
 ### 本地 Web 边界
 
-[React 工作台](web/src/main.tsx) 维护本次会话的工程列表、帧位置和编辑状态。[FastAPI 适配器](filmharness/web.py) 提供 GET /api/demo、POST /api/scan 和 POST /api/review。scan 临时解码上传文件并返回单原片快照，review 检查完整工程并可生成新剪法，再返回快照、全版本结果与报告。服务只监听本机，不保存项目、不调用云模型。多源合成与审批持久化仍属目标设计。
+[React 工作台](web/src/main.tsx) 维护本次会话的工程列表、帧位置和编辑状态。[FastAPI 适配器](filmharness/web.py) 提供 GET /api/demo、POST /api/scan 和 POST /api/review。scan 临时解码上传文件并返回单原片快照，review 检查完整工程并可生成新剪法，再返回快照、全版本结果与报告。服务只监听本机，常规审片不保存工程、不调用云模型。
+
+独立的 [视频生成任务](filmharness/generation.py) 通过 /api/jobs 在本地 SQLite 中记录报价、批准和任务状态。[供应商适配器](filmharness/providers.py) 可生成本地测试片，或在核对付费确认和额度后提交云端任务。云端接口仅经过模拟测试。多源合成和审片批准持久化仍属目标设计。
 
 ~~~text
 本地视频 → PyAV 逐帧解码 → 时间基、资产哈希、画面变化候选

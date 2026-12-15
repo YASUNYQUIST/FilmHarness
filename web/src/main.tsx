@@ -46,6 +46,7 @@ import {
 import { Player, Still, Wave } from "./Player";
 import { Timeline } from "./Timeline";
 import "./style.css";
+import { Generation } from "./Generation";
 
 function workspace(
   name: string,
@@ -325,10 +326,7 @@ function App() {
           </button>
         </div>
         <div className="actions">
-          <span className="local">
-            <span />
-            本地运行
-          </span>
+          <button className="outline" onClick={() => show("视频生成")}><Film />视频生成</button>
           <button title="运行记录" onClick={() => show("运行记录")}>
             <History />
           </button>
@@ -648,7 +646,7 @@ function App() {
           }}
         >
           <div
-            className="dialog"
+            className={modal === "视频生成" ? "dialog generation" : "dialog"}
             role="dialog"
             aria-modal="true"
             aria-label={modal}
@@ -659,6 +657,14 @@ function App() {
                 <X />
               </button>
             </div>
+            {modal === "视频生成" && (
+              <Generation w={w} result={r} onOpen={(name,snapshot,url)=>{
+                const existing=list.findIndex(item=>item.url===url);
+                if(existing<0) setList(old=>[...old,workspace(name,snapshot,false,url)]);
+                setActive(existing<0 ? list.length : existing);
+                tick(0);setTab("检查结果");open("");
+              }}/>
+            )}
             {modal === "快捷键" && (
               <p>
                 空格　播放 / 暂停

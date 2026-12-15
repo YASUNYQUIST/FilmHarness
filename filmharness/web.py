@@ -1,19 +1,23 @@
-"""Local review workbench. No database, no outbound API calls."""
+"""Loopback workbench. Cloud video calls require a separate explicit approval."""
+from contextlib import contextmanager
 from pathlib import Path
 import json
 import shutil
 from tempfile import TemporaryDirectory
 
 from fastapi import FastAPI, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .__main__ import report
 from .media import scan
 from .review import check, evaluate, propose, validate
+from .generation import Consent, Draft, Jobs
+from .providers import ProviderError
 
 ROOT = Path(__file__).resolve().parent.parent
+jobs = Jobs(ROOT / "runs/generation")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -69,6 +73,59 @@ def import_video(file: UploadFile):
             return snapshot(project)
     except (ValueError, OSError, EOFError, TypeError) as error:
         raise HTTPException(422, f"视频读取失败：{error}") from error
+
+
+@contextmanager
+def job_errors():
+    try:
+        yield
+    except (ValueError, ProviderError) as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@app.get("/api/jobs")
+def list_jobs():
+    return jobs.listing()
+
+
+@app.post("/api/jobs")
+def quote(draft: Draft):
+    with job_errors():
+        return jobs.quote(draft)
+
+
+@app.post("/api/jobs/{key}/approve")
+def approve(key: str, consent: Consent):
+    with job_errors():
+        return jobs.approve(key, consent)
+
+
+@app.post("/api/jobs/{key}/refresh")
+def refresh(key: str):
+    with job_errors():
+        return jobs.refresh(key)
+
+
+@app.get("/api/jobs/{key}/video")
+def video(key: str):
+    with job_errors():
+        job = jobs.get(key)
+        path = jobs.path(key)
+        check(job["state"] in ("ready", "unsupported") and path.is_file(), "文件不可用")
+        return FileResponse(path, media_type="video/mp4", filename=path.name,
+                            content_disposition_type="inline")
+
+
+@app.post("/api/jobs/{key}/inspect")
+def inspect_job(key: str):
+    with job_errors():
+        job = jobs.get(key)
+        check(job["state"] == "ready" and jobs.path(key).is_file(), "素材未就绪")
+        p = scan(jobs.path(key))
+        # Carry requirements into a new take, never evidence or approvals.
+        p.update(required=job["spec"]["required"], before=job["spec"]["before"],
+                 generation_id=key)
+        return snapshot(p)
 
 
 DIST = ROOT / "web/dist"

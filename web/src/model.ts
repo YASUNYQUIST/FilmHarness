@@ -14,6 +14,7 @@ export type Finding = Mark & {
   clip: string;
 };
 export type Project = {
+  generation_id?: string;
   fps: number;
   duration: number;
   assets: Record<string, number>;
@@ -76,10 +77,10 @@ export function label(key: string) {
       : key;
 }
 export const isReject = (r: Result) => r.verdict === "reject";
-export async function request(
+export async function request<T = Snapshot>(
   endpoint: string,
   body?: FormData | object,
-): Promise<Snapshot> {
+): Promise<T> {
   const form = body instanceof FormData;
   const res = await fetch(
     "/api/" + endpoint,
